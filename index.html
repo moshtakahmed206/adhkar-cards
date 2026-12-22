@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أذكار الصباح والمساء</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#1d3a6e,#0a1730 60%,#060f22);color:#f5edd8;min-height:100vh;padding:28px 16px 60px}
+h1{text-align:center;font-size:clamp(28px,6vw,44px);color:#e8c766;text-shadow:0 2px 18px rgba(232,199,102,.35)}
+.sub{text-align:center;color:#b9c6e4;margin:8px 0 22px}
+.tabs{display:flex;gap:10px;justify-content:center;margin-bottom:26px;flex-wrap:wrap}
+.tab{border:1px solid #e8c76655;background:#ffffff10;color:#f5edd8;padding:10px 26px;border-radius:999px;font-size:17px;cursor:pointer;transition:.25s}
+.tab.on{background:linear-gradient(135deg,#e8c766,#b98a2e);color:#1a1206;font-weight:700;box-shadow:0 8px 24px rgba(232,199,102,.35)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;max-width:1100px;margin:auto;perspective:1200px}
+.card{background:linear-gradient(160deg,#16294f,#0d1c3a);border:1px solid #e8c76644;border-radius:20px;padding:24px;transform-style:preserve-3d;transition:transform .35s ease,box-shadow .35s ease;box-shadow:0 14px 34px rgba(0,0,0,.45);position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.09) 48%,transparent 62%);transform:translateX(120%);transition:transform .7s}
+.card:hover{transform:rotateY(-7deg) rotateX(5deg) translateY(-6px);box-shadow:0 30px 55px rgba(0,0,0,.6),0 0 0 1px #e8c76666}
+.card:hover:before{transform:translateX(-120%)}
+.card h2{color:#e8c766;font-size:21px;margin-bottom:12px;transform:translateZ(35px)}
+.card p{line-height:2.05;font-size:17.5px;transform:translateZ(22px)}
+.rep{display:inline-block;margin-top:16px;background:#e8c76622;border:1px solid #e8c76666;color:#e8c766;border-radius:999px;padding:4px 14px;font-size:14px;transform:translateZ(30px)}
+.count{margin-top:14px;display:flex;align-items:center;gap:12px;transform:translateZ(30px)}
+.count button{width:46px;height:46px;border-radius:50%;border:none;background:linear-gradient(135deg,#e8c766,#b98a2e);color:#1a1206;font-size:20px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.count button:active{transform:scale(.92)}
+.count span{font-size:17px;color:#dbe4f7}
+.done{opacity:.55}
+.done h2:after{content:" ✓";color:#7ee2a0}
+footer{text-align:center;color:#8fa3c9;margin-top:36px;font-size:14px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<h1>🌙 أذكار الصباح والمساء</h1>
+<p class="sub">كروت ثلاثية الأبعاد — مرّر أو المس الكارت، واضغط الزر للعدّ</p>
+<div class="tabs">
+<button class="tab on" id="tM" onclick="show('m')">☀️ أذكار الصباح</button>
+<button class="tab" id="tE" onclick="show('e')">🌙 أذكار المساء</button>
+</div>
+<div class="grid" id="grid"></div>
+<footer>تقبل الله منا ومنكم 🤲</footer>
+<script>
+const kursi="اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ";
+const ikhlas="قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ";
+const falaq="قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ";
+const nas="قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ";
+const sayyid="اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك عليّ، وأبوء بذنبي فاغفر لي، فإنه لا يغفر الذنوب إلا أنت";
+const base=[
+["آية الكرسي",kursi,1],
+["سورة الإخلاص",ikhlas,3],
+["سورة الفلق",falaq,3],
+["سورة الناس",nas,3],
+["سيد الاستغفار",sayyid,1],
+["رضيت بالله ربًا","رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد ﷺ نبيًا",3],
+["بسم الله الذي لا يضر","بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء، وهو السميع العليم",3]
+];
+const evening=base.concat([["أعوذ بكلمات الله","أعوذ بكلمات الله التامات من شر ما خلق",3]]);
+function render(list){
+ document.getElementById('grid').innerHTML=list.map((c,i)=>`
+ <div class="card" id="c${i}">
+  <h2>${c[0]}</h2><p>﴿${c[1]}﴾</p>
+  <span class="rep">${c[2]===1?'مرة واحدة':'ثلاث مرات'}</span>
+  <div class="count"><button onclick="tap(${i},${c[2]})">+</button><span id="n${i}">0 / ${c[2]}</span></div>
+ </div>`).join('');
+}
+let counts={};
+function tap(i,max){
+ counts[i]=Math.min(max,(counts[i]||0)+1);
+ document.getElementById('n'+i).textContent=counts[i]+' / '+max;
+ if(counts[i]>=max)document.getElementById('c'+i).classList.add('done');
+}
+function show(w){
+ counts={};
+ document.getElementById('tM').classList.toggle('on',w==='m');
+ document.getElementById('tE').classList.toggle('on',w==='e');
+ render(w==='m'?base:evening);
+}
+show(new Date().getHours()>=15?'e':'m');
+</script>
+</body>
+</html>
